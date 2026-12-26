@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>دليل السادس العلمي</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --primary: #1a56db;
+      --primary-dark: #1e429f;
+      --text: #111827;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --danger: #dc2626;
+      --success: #059669;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 80px; }
+    header {
+      background: var(--primary); color: #fff; padding: 16px;
+      position: sticky; top: 0; z-index: 10; box-shadow: 0 2px 6px rgba(0,0,0,0.12);
+    }
+    header h1 { margin: 0 0 10px; font-size: 1.2rem; }
+    .search-box {
+      width: 100%; padding: 10px 14px; border-radius: 10px; border: none;
+      font-size: 1rem; outline: none;
+    }
+    .container { max-width: 720px; margin: 0 auto; padding: 14px; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 14px; }
+    .tab {
+      flex: 1; padding: 10px; border: 1px solid var(--border); background: var(--card);
+      border-radius: 10px; cursor: pointer; font-weight: 600; color: var(--muted);
+    }
+    .tab.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .card {
+      background: var(--card); border-radius: 12px; padding: 14px; margin-bottom: 10px;
+      border: 1px solid var(--border); box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+    }
+    .card-title { font-size: 1.1rem; font-weight: 700; color: var(--primary-dark); margin: 0 0 6px; }
+    .badge {
+      display: inline-block; background: #e0e7ff; color: var(--primary-dark);
+      padding: 2px 8px; border-radius: 6px; font-size: 0.78rem; margin-bottom: 8px;
+    }
+    .field-label { font-weight: 700; font-size: 0.9rem; margin-top: 8px; color: #374151; }
+    .field-value { margin: 2px 0 6px; line-height: 1.6; }
+    .actions { display: flex; gap: 8px; margin-top: 10px; }
+    .btn {
+      padding: 8px 12px; border: none; border-radius: 8px; cursor: pointer;
+      font-size: 0.9rem; font-weight: 600;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
+    .fab {
+      position: fixed; bottom: 20px; left: 20px; background: var(--primary); color: #fff;
+      border: none; border-radius: 50%; width: 56px; height: 56px; font-size: 1.8rem;
+      box-shadow: 0 4px 12px rgba(26,86,219,0.4); cursor: pointer; z-index: 20;
+    }
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.5); display: none;
+      align-items: center; justify-content: center; padding: 14px; z-index: 50;
+    }
+    .modal {
+      background: #fff; width: 100%; max-width: 500px; border-radius: 14px;
+      padding: 16px; max-height: 90vh; overflow-y: auto;
+    }
+    .modal h2 { margin: 0 0 12px; font-size: 1.1rem; }
+    .modal input, .modal textarea, .modal select {
+      width: 100%; padding: 9px; margin: 4px 0 10px; border: 1px solid var(--border);
+      border-radius: 8px; font-size: 0.95rem;
+    }
+    .empty { text-align: center; color: var(--muted); padding: 30px 10px; }
+    .link-btn {
+      display: inline-block; text-decoration: none; margin-top: 6px;
+      background: var(--success); color: #fff; padding: 6px 12px; border-radius: 8px; font-size: 0.88rem;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>دليل السادس العلمي العراقي</h1>
+  <input id="searchInput" class="search-box" type="text" placeholder="ابحث عن أداة، إعراب، معنى، أو ملزمة..." oninput="render()" />
+</header>
+
+<div class="container">
+  <div class="tabs">
+    <button class="tab active" id="tabTopics" onclick="switchTab('topics')">القواعد والمواضيع</button>
+    <button class="tab" id="tabBooks" onclick="switchTab('books')">الكتب والملازم (PDF)</button>
+  </div>
+  <div id="content"></div>
+</div>
+
+<button class="fab" title="إضافة جديد" onclick="openAddModal()">+</button>
+
+<!-- نافذة الإضافة والتعديل -->
+<div class="modal-bg" id="modalBg">
+  <div class="modal">
+    <h2 id="modalTitle">إضافة عنصر جديد</h2>
+    <input type="hidden" id="editId" />
+    <input type="hidden" id="itemType" />
+
+    <div id="topicFields">
+      <label>المادة</label>
+      <input id="fSubject" type="text" value="اللغة العربية" placeholder="مثال: اللغة العربية" />
+      <label>القسم / الموضوع</label>
+      <input id="fCategory" type="text" value="أدوات النفي" placeholder="مثال: أدوات النفي" />
+      <label>العنوان / الأداة</label>
+      <input id="fTitle" type="text" placeholder="مثال: ليس" />
+      <label>المعنى</label>
+      <textarea id="fMeaning" rows="2" placeholder="معنى الأداة..."></textarea>
+      <label>العمل والأثر</label>
+      <textarea id="fWork" rows="2" placeholder="عمل الأداة..."></textarea>
+      <label>الإعراب</label>
+      <textarea id="fParsing" rows="2" placeholder="تفاصيل الإعراب..."></textarea>
+      <label>مثال / وزاري</label>
+      <textarea id="fExample" rows="2" placeholder="مثال أو سؤال وزاري..."></textarea>
+    </div>
+
+    <div id="bookFields" style="display:none;">
+      <label>المادة</label>
+      <input id="bSubject" type="text" value="اللغة العربية" />
+      <label>اسم الكتاب أو الملزمة</label>
+      <input id="bTitle" type="text" placeholder="مثال: ملزمة القواعد - الجزء الأول" />
+      <label>رابط الملف (Google Drive أو رابط PDF مباشر)</label>
+      <input id="bUrl" type="url" placeholder="https://..." />
+    </div>
+
+    <div class="actions">
+      <button class="btn btn-primary" onclick="saveItem()">حفظ</button>
+      <button class="btn btn-outline" onclick="closeModal()">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const STORAGE_KEY = 'iraq_6th_sci_data_v1';
+  let currentTab = 'topics';
+
+  const defaultData = {
+    topics: [
+      {
+        id: 't1',
+        subject: 'اللغة العربية',
+        category: 'أدوات النفي',
+        title: 'ليس',
+        meaning: 'فعل ماضٍ ناقص جامد يفيد نفي اتصاف الاسم بالخبر في الزمن الحاضر (أو مطلقاً بقرينة).',
+        work: 'ترفع المبتدأ اسماً لها وتنصب الخبر خبراً لها، وقد تدخل الباء الزائدة على خبرها المفرد لتوكيد النفي.',
+        parsing: 'فعل ماضٍ ناقص جامد مبني على الفتح إذا لم يتصل به شيء، أو مبني على السكون إذا اتصلت به تاء الفاعل.',
+        example: 'ليسَ العِلمُ نافعاً بلا عملٍ.'
+      },
+      {
+        id: 't2',
+        subject: 'اللغة العربية',
+        category: 'أدوات النفي',
+        title: 'لَم',
+        meaning: 'حرف نفي وجزم وقلب، ينفي الفعل المضارع ويقلب زمنه إلى الماضي.',
+        work: 'تجزم الفعل المضارع بعدها (حذف حرف العلة، أو السكون، أو حذف النون).',
+        parsing: 'حرف نفي وجزم وقلب لا محل له من الإعراب.',
+        example: 'لمْ يدرسِ الطالبُ المتكاسلُ.'
+      }
+    ],
+    books: [
+      {
+        id: 'b1',
+        subject: 'اللغة العربية',
+        title: 'نموذج رابط ملزمة (اضغط تعديل لوضع رابطك)',
+        url: 'https://drive.google.com/'
+      }
+    ]
+  };
+
+  function loadData() {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return defaultData;
+    try { return JSON.parse(raw); } catch { return defaultData; }
+  }
+
+  function saveData(data) {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+  }
+
+  function switchTab(tab) {
+    currentTab = tab;
+    document.getElementById('tabTopics').classList.toggle('active', tab === 'topics');
+    document.getElementById('tabBooks').classList.toggle('active', tab === 'books');
+    render();
+  }
+
+  function render() {
+    const data = loadData();
+    const q = document.getElementById('searchInput').value.trim().toLowerCase();
+    const container = document.getElementById('content');
+    container.innerHTML = '';
+
+    if (currentTab === 'topics') {
+      const items = data.topics.filter(t =>
+        [t.subject, t.category, t.title, t.meaning, t.work, t.parsing, t.example]
+          .join(' ').toLowerCase().includes(q)
+      );
+      if (!items.length) {
+        container.innerHTML = '<div class="empty">لا توجد نتائج مطابقة.</div>';
+        return;
+      }
+      items.forEach(t => {
+        const div = document.createElement('div');
+        div.className = 'card';
+        div.innerHTML = `
+          <span class="badge">${t.subject} • ${t.category}</span>
+          <div class="card-title">${t.title}</div>
+          <div class="field-label">المعنى:</div>
+          <div class="field-value">${t.meaning || '-'}</div>
+          <div class="field-label">العمل والأثر:</div>
+          <div class="field-value">${t.work || '-'}</div>
+          <div class="field-label">الإعراب:</div>
+          <div class="field-value">${t.parsing || '-'}</div>
+          <div class="field-label">مثال:</div>
+          <div class="field-value">${t.example || '-'}</div>
+          <div class="actions">
+            <button class="btn btn-outline" onclick="openEditModal('topics', '${t.id}')">تعديل</button>
+            <button class="btn btn-danger" onclick="deleteItem('topics', '${t.id}')">حذف</button>
+          </div>
+        `;
+        container.appendChild(div);
+      });
+    } else {
+      const items = data.books.filter(b =>
+        [b.subject, b.title, b.url].join(' ').toLowerCase().includes(q)
+      );
+      if (!items.length) {
+        container.innerHTML = '<div class="empty">لا توجد كتب أو ملازم مطابقة.</div>';
+        return;
+      }
+      items.forEach(b => {
+        const div = document.createElement('div');
+        div.className = 'card';
+        div.innerHTML = `
+          <span class="badge">${b.subject}</span>
+          <div class="card-title">${b.title}</div>
+          <a class="link-btn" href="${b.url}" target="_blank">فتح الملف / PDF</a>
+          <div class="actions">
+            <button class="btn btn-outline" onclick="openEditModal('books', '${b.id}')">تعديل</button>
+            <button class="btn btn-danger" onclick="deleteItem('books', '${b.id}')">حذف</button>
+          </div>
+        `;
+        container.appendChild(div);
+      });
+    }
+  }
+
+  function openAddModal() {
+    document.getElementById('editId').value = '';
+    document.getElementById('itemType').value = currentTab;
+    document.getElementById('modalTitle').textContent = currentTab === 'topics' ? 'إضافة أداة / موضوع' : 'إضافة كتاب / ملزمة';
+    document.getElementById('topicFields').style.display = currentTab === 'topics' ? 'block' : 'none';
+    document.getElementById('bookFields').style.display = currentTab === 'books' ? 'block' : 'none';
+    document.getElementById('fTitle').value = '';
+    document.getElementById('fMeaning').value = '';
+    document.getElementById('fWork').value = '';
+    document.getElementById('fParsing').value = '';
+    document.getElementById('fExample').value = '';
+    document.getElementById('bTitle').value = '';
+    document.getElementById('bUrl').value = '';
+    document.getElementById('modalBg').style.display = 'flex';
+  }
+
+  function openEditModal(type, id) {
+    const data = loadData();
+    const item = data[type].find(x => x.id === id);
+    if (!item) return;
+    document.getElementById('editId').value = id;
+    document.getElementById('itemType').value = type;
+    document.getElementById('modalTitle').textContent = 'تعديل العنصر';
+    document.getElementById('topicFields').style.display = type === 'topics' ? 'block' : 'none';
+    document.getElementById('bookFields').style.display = type === 'books' ? 'block' : 'none';
+
+    if (type === 'topics') {
+      document.getElementById('fSubject').value = item.subject;
+      document.getElementById('fCategory').value = item.category;
+      document.getElementById('fTitle').value = item.title;
+      document.getElementById('fMeaning').value = item.meaning;
+      document.getElementById('fWork').value = item.work;
+      document.getElementById('fParsing').value = item.parsing;
+      document.getElementById('fExample').value = item.example;
+    } else {
+      document.getElementById('bSubject').value = item.subject;
+      document.getElementById('bTitle').value = item.title;
+      document.getElementById('bUrl').value = item.url;
+    }
+    document.getElementById('modalBg').style.display = 'flex';
+  }
+
+  function closeModal() {
+    document.getElementById('modalBg').style.display = 'none';
+  }
+
+  function saveItem() {
+    const data = loadData();
+    const type = document.getElementById('itemType').value;
+    const id = document.getElementById('editId').value;
+
+    if (type === 'topics') {
+      const obj = {
+        id: id || 't_' + Date.now(),
+        subject: document.getElementById('fSubject').value.trim() || 'اللغة العربية',
+        category: document.getElementById('fCategory').value.trim() || 'عام',
+        title: document.getElementById('fTitle').value.trim(),
+        meaning: document.getElementById('fMeaning').value.trim(),
+        work: document.getElementById('fWork').value.trim(),
+        parsing: document.getElementById('fParsing').value.trim(),
+        example: document.getElementById('fExample').value.trim()
+      };
+      if (!obj.title) return alert('الرجاء كتابة العنوان أو اسم الأداة');
+      if (id) {
+        const idx = data.topics.findIndex(x => x.id === id);
+        data.topics[idx] = obj;
+      } else {
+        data.topics.unshift(obj);
+      }
+    } else {
+      const obj = {
+        id: id || 'b_' + Date.now(),
+        subject: document.getElementById('bSubject').value.trim() || 'اللغة العربية',
+        title: document.getElementById('bTitle').value.trim(),
+        url: document.getElementById('bUrl').value.trim()
+      };
+      if (!obj.title || !obj.url) return alert('الرجاء إدخال اسم الملزمة والرابط');
+      if (id) {
+        const idx = data.books.findIndex(x => x.id === id);
+        data.books[idx] = obj;
+      } else {
+        data.books.unshift(obj);
+      }
+    }
+
+    saveData(data);
+    closeModal();
+    render();
+  }
+
+  function deleteItem(type, id) {
+    if (!confirm('هل تريد حذف هذا العنصر؟')) return;
+    const data = loadData();
+    data[type] = data[type].filter(x => x.id !== id);
+    saveData(data);
+    render();
+  }
+
+  render();
+</script>
+</body>
+</html>
